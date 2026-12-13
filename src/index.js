@@ -1,0 +1,23 @@
+export class ApiError extends Error {constructor(status,message){super(message);this.name='ApiError';this.status=status;}}
+export class ZevectraClient {
+  #base;#token;#fetch;#timeout;
+  constructor({baseUrl='http://127.0.0.1:8787',token='',fetchImpl=globalThis.fetch,timeout=10000}={}){
+    const u=new URL(baseUrl);if(u.username||u.password||u.search||u.hash||!['http:','https:'].includes(u.protocol))throw new Error('invalid base URL');
+    if(u.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(u.hostname))throw new Error('HTTPS required outside loopback');
+    if(!Number.isInteger(timeout)||timeout<1||timeout>60000)throw new Error('invalid timeout');
+    this.#base=u.href.replace(/\/$/,'');this.#token=token;this.#fetch=fetchImpl;this.#timeout=timeout;
+  }
+  async #request(path,method='GET',input){
+    const headers={accept:'application/json'};if(this.#token)headers.authorization='Bearer '+this.#token;if(input!==undefined)headers['content-type']='application/json';
+    const r=await this.#fetch(this.#base+path,{method,headers,body:input===undefined?undefined:JSON.stringify(input),signal:AbortSignal.timeout(this.#timeout),redirect:'error'});
+    const data=await r.json();if(!r.ok)throw new ApiError(r.status,data.error||'request failed');return data;
+  }
+  health(){return this.#request('/health');}
+  capacity(){return this.#request('/v1/pools/demo');}
+  quote(input){return this.#request('/v1/quote','POST',input);}
+  reserve(input){return this.#request('/v1/reservations','POST',input);}
+  #id(id){if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(id))throw new Error('invalid reservation id');return id;}
+  status(id){return this.#request('/v1/reservations/'+this.#id(id));}
+  release(id){return this.#request('/v1/reservations/'+this.#id(id)+'/release','POST');}
+  settle(id){return this.#request('/v1/reservations/'+this.#id(id)+'/settle','POST');}
+}
