@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ZevectraClient} from '../src/index.js';
+test('pool inventory and safe pool IDs',async()=>{const paths=[];const c=new ZevectraClient({fetchImpl:async url=>{paths.push(new URL(url).pathname);return Response.json({});}});await c.listPools();await c.capacity('alt');await c.capacity();assert.deepEqual(paths,['/v1/pools','/v1/pools/alt','/v1/pools/demo']);assert.throws(()=>c.capacity('../secret'));});
