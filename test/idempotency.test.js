@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ZevectraClient} from '../src/index.js';
+test('forwards caller supplied key and validates it',async()=>{const client=new ZevectraClient({fetchImpl:async(_,init)=>{assert.equal(init.headers['idempotency-key'],'order-1');return Response.json({id:'a'});}});const input={poolId:'demo',amount:'20',ttl:60};assert.equal((await client.reserve(input,{idempotencyKey:'order-1'})).id,'a');await assert.rejects(client.reserve(input,{idempotencyKey:'bad key'}),/invalid/);});
