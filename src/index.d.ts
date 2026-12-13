@@ -6,5 +6,5 @@ export type Reservation = {id:string;poolId:string;amount:Amount;createdAt:numbe
 export class ApiError extends Error {readonly status:number;constructor(status:number,message:string)}
 export class ZevectraClient {
  constructor(options?:{baseUrl?:string;token?:string;fetchImpl?:typeof fetch;timeout?:number});
- health():Promise<{ok:boolean;mode:'simulation'}>;capacity():Promise<Capacity>;quote(input:Input):Promise<Quote>;reserve(input:Input,options?:{idempotencyKey?:string}):Promise<Reservation>;status(id:string):Promise<Reservation>;release(id:string):Promise<Reservation>;settle(id:string):Promise<Reservation>;
+ health():Promise<{ok:boolean;mode:'simulation'}>;listPools():Promise<{pools:Omit<Capacity,'mode'>[];mode:'simulation'}>;capacity(poolId?:string):Promise<Capacity>;quote(input:Input):Promise<Quote>;reserve(input:Input,options?:{idempotencyKey?:string}):Promise<Reservation>;status(id:string):Promise<Reservation>;release(id:string):Promise<Reservation>;settle(id:string):Promise<Reservation>;
 }
