@@ -14,7 +14,8 @@ export class ZevectraClient {
     const data=await r.json();if(!r.ok)throw new ApiError(r.status,data.error||'request failed');return data;
   }
   health(){return this.#request('/health');}
-  capacity(){return this.#request('/v1/pools/demo');}
+  listPools(){return this.#request('/v1/pools');}
+  capacity(poolId='demo'){if(typeof poolId!=='string'||!/^[a-zA-Z0-9._:-]{1,100}$/.test(poolId))throw new Error('invalid pool id');return this.#request('/v1/pools/'+poolId);}
   quote(input){return this.#request('/v1/quote','POST',input);}
   reserve(input,{idempotencyKey}={}){return this.#request('/v1/reservations','POST',input,idempotencyKey);}
   #id(id){if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(id))throw new Error('invalid reservation id');return id;}
