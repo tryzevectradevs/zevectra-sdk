@@ -15,7 +15,7 @@ export class ZevectraClient {
   }
   health(){return this.#request('/health');}
   listPools(){return this.#request('/v1/pools');}
-  capacity(poolId='demo'){if(typeof poolId!=='string'||!/[a-zA-Z0-9._:-]{1,100}$/.test(poolId)||poolId==='.'||poolId==='..')throw new Error('invalid pool id');return this.#request('/v1/pools/'+poolId);}
+  capacity(poolId='demo'){if(typeof poolId!=='string'||!/^[a-zA-Z0-9._:-]{1,100}$/.test(poolId)||poolId==='.'||poolId==='..')throw new Error('invalid pool id');return this.#request('/v1/pools/'+poolId);}
   quote(input){return this.#request('/v1/quote','POST',input);}
   reserve(input,{idempotencyKey}={}){return this.#request('/v1/reservations','POST',input,idempotencyKey);}
   #id(id){if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(id))throw new Error('invalid reservation id');return id;}
